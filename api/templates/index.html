@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <title>Sports Score App</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                url("https://images.unsplash.com/photo-1540747913346-19e32dc3e97e");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .navbar {
+            background: #222;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .navbar a {
+            color: white;
+            margin: 15px;
+            text-decoration: none;
+            font-size: 18px;
+        }
+
+        .navbar a:hover {
+            color: yellow;
+        }
+
+        .section {
+            padding: 40px;
+            text-align: center;
+            backdrop-filter: blur(3px);
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: auto;
+            width: 300px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+
+        }
+
+        input {
+            margin: 5px;
+            padding: 8px;
+            width: 90%;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #049127;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0deb2a;
+        }
+
+        .footer {
+            background: #222;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        #searchBox {
+            text-align: center;
+            margin: 20px;
+            background-color: #fad326;
+            border-radius: 5PX;
+        }
+
+        #searchBox input {
+            padding: 10px;
+            width: 250px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+        }
+
+        #matches {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+
+        }
+
+        #topscore {
+            background-color: rgba(120, 231, 148, 0.7);
+            margin: 30px;
+            border-radius: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <a href="#home">Home</a>
+        <a href="#cricket">Cricket</a>
+        <a href="#topscore">Top Score</a>
+        <a href="#contact">Contact</a>
+    </div>
+    <div id="searchBox">
+        <input id="search" placeholder="Search team">
+        <button onclick="searchMatch()">Search</button>
+        <button onclick="loadAll()">Reset</button>
+    </div>
+    <div id="home" class="section">
+        <h1 style="color: white; font-style: italic;">🏏 Welcome to Sports Score App</h1>
+        <p
+            style="color: #5889d3; max-width: 800px; margin: 10px auto; font-size: 16px; line-height: 1.6; font-style: italic;">
+            Stay updated with live cricket scores, match results, and top performances.
+            Easily add, track, and manage match data in one place. This app helps you
+            keep all your favorite cricket match details organized and accessible anytime.
+        </p>
+    </div>
+    <div id="cricket" class="section">
+        <h2 style="color: rgb(95, 231, 77); font-style: italic;">Add Cricket Score</h2>
+
+        <div class="card">
+            <input id="team1" placeholder="Team 1"><br>
+            <input id="team2" placeholder="Team 2"><br>
+            <input id="score1" type="number" placeholder="Score 1"><br>
+            <input id="score2" type="number" placeholder="Score 2"><br>
+
+            <button onclick="addScore()">Add Score</button>
+
+            <div id="result"></div>
+        </div>
+    </div>
+    <div id="topscore" class="section">
+        <h2>🏆 Top Score</h2>
+        <div id="topScore"></div>
+    </div>
+    <div class="section">
+        <h2 style="color: white; font-style: italic;">📊 All Matches</h2>
+
+        <div id="matches"></div>
+    </div>
+    <div class="footer" class="section">
+        <h2>Contact</h2>
+        <p>© 2026 Sports Score App</p>
+    </div>
+
+    <script>
+        function addScore() {
+            fetch("http://127.0.0.1:8000/api/add/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    team1: team1.value,
+                    team2: team2.value,
+                    team1_score: parseInt(score1.value),
+                    team2_score: parseInt(score2.value)
+                })
+            })
+                .then(res => res.json())
+                .then(() => {
+                    alert("Saved ✅");
+                    loadAll();
+                });
+        }
+        function loadTopScore() {
+            fetch("http://127.0.0.1:8000/api/top/")
+                .then(res => res.json())
+                .then(d => {
+                    if (d.message) {
+                        topScore.innerHTML = "No data";
+                    } else {
+                        topScore.innerHTML = `
+                <h3>${d.team1} vs ${d.team2}</h3>
+                <p>${d.team1_score} - ${d.team2_score}</p>
+                <b>🏆 ${d.winner}</b>
+            `;
+                    }
+                });
+        }
+        function loadMatches() {
+            fetch("http://127.0.0.1:8000/api/list/")
+                .then(res => res.json())
+                .then(data => {
+
+                    let output = "";
+
+                    data.forEach(m => {
+                        output += `
+<div style="
+    border-radius:15px;
+    margin:15px auto;
+    padding:20px;
+    width:300px;
+    background:#fff;
+    box-shadow:0 10px 25px rgba(0,0,0,0.4);
+    text-align:center;
+    color:#000;">
+
+    <img src="https://img.icons8.com/color/96/cricket.png" width="60" alt="cricket scoreboard">
+
+    <h4>${m.team1} vs ${m.team2}</h4>
+    <p style="font-size:18px; font-weight:bold;">${m.team1_score} - ${m.team2_score}</p>
+    <p style="color:green;">🏆 ${m.winner}</p>
+    <p style="font-size:12px; color:gray;">${new Date(m.created_at).toLocaleString()}</p>
+
+    <button onclick="editMatch(${m.id}, '${m.team1}', '${m.team2}', ${m.team1_score}, ${m.team2_score})">
+        ✏ Edit
+    </button>
+
+    <button onclick="deleteMatch(${m.id})">
+        🗑 Delete
+    </button>
+</div>`;
+                    });
+
+                    matches.innerHTML = output;
+
+                });
+        }
+
+
+        function deleteMatch(id) {
+            fetch(`http://127.0.0.1:8000/api/delete/${id}/`, { method: "DELETE" })
+                .then(() => {
+                    alert("Deleted");
+                    loadAll();
+                });
+        }
+
+
+        function editMatch(id, t1, t2, s1, s2) {
+
+            let newT1 = prompt("Team 1", t1);
+            let newT2 = prompt("Team 2", t2);
+            let newS1 = prompt("Score 1", s1);
+            let newS2 = prompt("Score 2", s2);
+
+            fetch(`http://127.0.0.1:8000/api/update/${id}/`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    team1: newT1,
+                    team2: newT2,
+                    team1_score: parseInt(newS1),
+                    team2_score: parseInt(newS2)
+                })
+            })
+                .then(() => {
+                    alert("Updated ✅");
+                    loadAll();
+                });
+        }
+
+        function searchMatch() {
+            let query = document.getElementById("search").value;
+
+            fetch(`http://127.0.0.1:8000/api/search/?q=${query}`)
+                .then(res => res.json())
+                .then(data => {
+
+                    let output = "";
+
+                    if (data.length === 0) {
+                        output = "<p>No results found ❌</p>";
+                    } else {
+                        data.forEach(m => {
+                            output += `
+                <div style="
+    border:1px solid #ccc;
+    margin:10px;
+    padding:15px;
+    background:#fff;   /* ✅ FIX */
+    border-radius:10px;
+">
+                    <h4>${m.team1} vs ${m.team2}</h4>
+                    <p>${m.team1_score} - ${m.team2_score}</p>
+                    <p>🏆 ${m.winner}</p>
+
+                    <button onclick="editMatch(${m.id}, '${m.team1}', '${m.team2}', ${m.team1_score}, ${m.team2_score})">
+                        Edit
+                    </button>
+
+                    <button onclick="deleteMatch(${m.id})">
+                        Delete
+                    </button>
+                </div>`;
+                        });
+                    }
+                    matches.innerHTML = output;
+                });
+        }
+        function loadAll() {
+            loadTopScore();
+            loadMatches();
+        }
+        window.onload = loadAll;
+
+    </script>
+
+</body>
+
+</html>
