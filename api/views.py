@@ -13,13 +13,10 @@ def add_match(request):
     print("DATA RECEIVED:", request.data)
 
     data = request.data
-
     team1 = data.get('team1')
     team2 = data.get('team2')
     score1 = data.get('team1_score')
     score2 = data.get('team2_score')
-
-    # ✅ Validation
     if not team1 or not team2 or score1 is None or score2 is None:
         return Response({"error": "Invalid data"}, status=400)
 
@@ -28,8 +25,6 @@ def add_match(request):
         score2 = int(score2)
     except:
         return Response({"error": "Score must be number"}, status=400)
-
-    # 🏆 Winner logic
     if score1 > score2:
         winner = team1
     elif score2 > score1:
@@ -71,11 +66,8 @@ def top_score(request):
         }
     else:
         data = {"message": "No data"}
+        return JsonResponse(data)
 
-    return JsonResponse(data)
-
-
-# ✅ DELETE
 @csrf_exempt
 def delete_match(request, id):
     if request.method == "DELETE":
@@ -86,8 +78,6 @@ def delete_match(request, id):
         except:
             return JsonResponse({"error": "Not found"}, status=404)
 
-
-# ✅ UPDATE
 @csrf_exempt
 def update_match(request, id):
     if request.method == "PUT":
@@ -101,7 +91,6 @@ def update_match(request, id):
             match.team1_score = data.get("team1_score")
             match.team2_score = data.get("team2_score")
 
-            # winner logic
             if match.team1_score > match.team2_score:
                 match.winner = match.team1
             else:
